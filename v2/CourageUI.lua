@@ -1209,11 +1209,19 @@ pairs(list)do if type(key)=='number'then if type(value)=='string'then set[value]
 =true end elseif type(key)=='string'and value then set[key]=true end end elseif
 type(list)=='string'then set[list]=true end return set end local function 
 sameSet(a,b)for key in pairs(a)do if not b[key]then return false end end for key
-in pairs(b)do if not a[key]then return false end end return true end function
-Dropdown:Format(value)if self.Info.FormatDisplayValue then local ok,text=pcall(
-self.Info.FormatDisplayValue,value)if ok and text~=nil then return tostring(text
-)end end return Library.Translate(tostring(value))end function Dropdown:Summary(
-)if self.Multi then local list={}for _,value in ipairs(self.Values)do if self.
+in pairs(b)do if not a[key]then return false end end return true end local 
+function reorder(self,source)local order={}for _,name in ipairs(self.Order or{})
+do if self.Value[name]and not table.find(order,name)then table.insert(order,name
+)end end if type(source)=='table'then for _,name in ipairs(source)do if self.
+Value[name]and not table.find(order,name)then table.insert(order,name)end end
+end for _,name in ipairs(self.Values)do if self.Value[name]and not table.find(
+order,name)then table.insert(order,name)end end self.Order=order end function
+Dropdown:SetOrder(list)if not self.Multi then return end self.Order={}reorder(
+self,list)self:Display()end function Dropdown:Format(value)if self.Info.
+FormatDisplayValue then local ok,text=pcall(self.Info.FormatDisplayValue,value)
+if ok and text~=nil then return tostring(text)end end return Library.Translate(
+tostring(value))end function Dropdown:Summary()if self.Multi then local list={}
+for _,value in ipairs(self.Ordered and self.Order or self.Values)do if self.
 Value[value]then list[#list+1]=self:Format(value)end end if#list==0 then return
 nil end return table.concat(list,', ')end if self.Value==nil then return nil end
 return self:Format(self.Value)end function Dropdown:Display()local summary=self:
@@ -1223,31 +1231,31 @@ Disabled and 0.6 or 0 if self.Popup then self:RenderList()end end function
 Dropdown:GetActiveValues()if self.Multi then local count=0 for _ in pairs(self.
 Value)do count+=1 end return count end return self.Value~=nil and 1 or 0 end
 function Dropdown:SetValue(value)if self.Multi then local set=toSet(value)if
-sameSet(self.Value,set)then return end self.Value=set else if type(value)==
-'number'and self.Values[value]~=nil and not table.find(self.Values,value)then
-value=self.Values[value]end if self.Value==value then return end self.Value=
-value end self:Display()self:Commit()end function Dropdown:SetValues(values)self
-.Values=values or{}local present=toSet(self.Values)if self.Multi then local kept
-={}for key in pairs(self.Value)do if present[key]then kept[key]=true end end if
-not sameSet(kept,self.Value)then self:SetValue(kept)return end elseif self.Value
-~=nil and not present[self.Value]then self:SetValue(nil)return end self:Display(
-)end function Dropdown:AddValues(values)local merged=table.clone(self.Values)for
-_,value in ipairs(type(values)=='table'and values or{values})do table.insert(
-merged,value)end self:SetValues(merged)end function Dropdown:SetDisabledValues(
-values)self.DisabledValues=toSet(values)if self.Popup then self:RenderList()end
-end function Dropdown:IsSelected(value)if self.Multi then return self.Value[
-value]==true end return self.Value==value end function Dropdown:Pick(value)if
-self.Multi then local set=table.clone(self.Value)set[value]=(not set[value])or
-nil self:SetValue(set)else if self.Value==value then if self.AllowNull then self
-:SetValue(nil)end else self:SetValue(value)end self:CloseList()end end function
-Dropdown:RenderList()local popup=self.Popup if not popup then return end local
-list=popup.List for _,child in ipairs(list:GetChildren())do if child:IsA(
-'TextButton')then Util.Destroy(child)end end local filter=popup.Filter and
-string.lower(popup.Filter)or''for index,value in ipairs(self.Values)do local
-text=self:Format(value)if filter==''or string.find(string.lower(text),filter,1,
-true)then local selected=self:IsSelected(value)local disabled=self.
-DisabledValues[value]==true local row=New('TextButton',{Size=UDim2.new(1,0,0,
-ITEM-2),BackgroundColor3=selected and'AccentSoft'or'Raised',
+sameSet(self.Value,set)then return end self.Value=set reorder(self,value)else if
+type(value)=='number'and self.Values[value]~=nil and not table.find(self.Values,
+value)then value=self.Values[value]end if self.Value==value then return end self
+.Value=value end self:Display()self:Commit()end function Dropdown:SetValues(
+values)self.Values=values or{}local present=toSet(self.Values)if self.Multi then
+local kept={}for key in pairs(self.Value)do if present[key]then kept[key]=true
+end end if not sameSet(kept,self.Value)then self:SetValue(kept)return end elseif
+self.Value~=nil and not present[self.Value]then self:SetValue(nil)return end
+self:Display()end function Dropdown:AddValues(values)local merged=table.clone(
+self.Values)for _,value in ipairs(type(values)=='table'and values or{values})do
+table.insert(merged,value)end self:SetValues(merged)end function Dropdown:
+SetDisabledValues(values)self.DisabledValues=toSet(values)if self.Popup then
+self:RenderList()end end function Dropdown:IsSelected(value)if self.Multi then
+return self.Value[value]==true end return self.Value==value end function
+Dropdown:Pick(value)if self.Multi then local set=table.clone(self.Value)set[
+value]=(not set[value])or nil self:SetValue(set)else if self.Value==value then
+if self.AllowNull then self:SetValue(nil)end else self:SetValue(value)end self:
+CloseList()end end function Dropdown:RenderList()local popup=self.Popup if not
+popup then return end local list=popup.List for _,child in ipairs(list:
+GetChildren())do if child:IsA('TextButton')then Util.Destroy(child)end end local
+filter=popup.Filter and string.lower(popup.Filter)or''for index,value in ipairs(
+self.Values)do local text=self:Format(value)if filter==''or string.find(string.
+lower(text),filter,1,true)then local selected=self:IsSelected(value)local
+disabled=self.DisabledValues[value]==true local row=New('TextButton',{Size=UDim2
+.new(1,0,0,ITEM-2),BackgroundColor3=selected and'AccentSoft'or'Raised',
 BackgroundTransparency=selected and 0 or 1,LayoutOrder=index,Parent=list})Util.
 Corner(row,6)local indent=10 if self.SpecialType=='Player'then local player=
 Services.Players:FindFirstChild(tostring(value))local face=New('ImageLabel',{
@@ -1258,20 +1266,24 @@ Util.Corner(face,10)indent=34 end New('TextLabel',{Position=UDim2.fromOffset(
 indent,0),Size=UDim2.new(1,-indent-20,1,0),BackgroundTransparency=1,Text=text,
 TextSize=13,TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.
 TextTruncate.AtEnd,TextColor3=disabled and'Dim'or(selected and'Text'or'Dim'),
-TextTransparency=disabled and 0.5 or 0,Parent=row})if selected then local dot=
-New('Frame',{AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-10,0.5,0),Size
-=UDim2.fromOffset(6,6),BackgroundColor3='Accent',Parent=row})Util.Corner(dot,3)
-end if not disabled then row.MouseEnter:Connect(function()if not self:
-IsSelected(value)then row.BackgroundTransparency=0.4 end end)row.MouseLeave:
-Connect(function()if not self:IsSelected(value)then row.BackgroundTransparency=1
-end end)row.MouseButton1Click:Connect(function()self:Pick(value)end)end end end
-end function Dropdown:CloseList()local popup=self.Popup if not popup then return
-end self.Popup=nil if Library.Popup and Library.Popup.Owner==self then Library.
-Popup=nil end Util.Tween(self.Arrow,0.2,{Rotation=0})local tween=Util.Tween(
-popup.Frame,0.14,{Size=UDim2.fromOffset(popup.Width,0)})if tween then tween.
-Completed:Once(function()Util.Destroy(popup.Frame)end)else Util.Destroy(popup.
-Frame)end end function Dropdown:OpenList()if self.Disabled then return end if
-self.Popup then self:CloseList()return end Library:ClosePopup()if self.Reload
+TextTransparency=disabled and 0.5 or 0,Parent=row})if selected and self.Ordered
+then local badge=New('TextLabel',{AnchorPoint=Vector2.new(1,0.5),Position=UDim2.
+new(1,-7,0.5,0),Size=UDim2.fromOffset(16,16),BackgroundColor3='Accent',Text=
+tostring(table.find(self.Order,value)or''),FontFace='FontBold',TextSize=11,
+TextColor3='Background',Parent=row})Util.Corner(badge,8)elseif selected then
+local dot=New('Frame',{AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-10,
+0.5,0),Size=UDim2.fromOffset(6,6),BackgroundColor3='Accent',Parent=row})Util.
+Corner(dot,3)end if not disabled then row.MouseEnter:Connect(function()if not
+self:IsSelected(value)then row.BackgroundTransparency=0.4 end end)row.MouseLeave
+:Connect(function()if not self:IsSelected(value)then row.BackgroundTransparency=
+1 end end)row.MouseButton1Click:Connect(function()self:Pick(value)end)end end
+end end function Dropdown:CloseList()local popup=self.Popup if not popup then
+return end self.Popup=nil if Library.Popup and Library.Popup.Owner==self then
+Library.Popup=nil end Util.Tween(self.Arrow,0.2,{Rotation=0})local tween=Util.
+Tween(popup.Frame,0.14,{Size=UDim2.fromOffset(popup.Width,0)})if tween then
+tween.Completed:Once(function()Util.Destroy(popup.Frame)end)else Util.Destroy(
+popup.Frame)end end function Dropdown:OpenList()if self.Disabled then return end
+if self.Popup then self:CloseList()return end Library:ClosePopup()if self.Reload
 then self.Reload()end local count=#self.Values local searchable=self.Info.
 Searchable==true or count>12 local shown=math.clamp(count,1,self.Info.
 MaxVisibleDropdownItems or 8)local width=math.max(150,self.Box.AbsoluteSize.X/
@@ -1307,11 +1319,12 @@ self.SpecialType=info.SpecialType if info.SpecialType=='Player'then self.Values=
 playerNames(info.ExcludeLocalPlayer)self.Reload=function()self.Values=
 playerNames(info.ExcludeLocalPlayer)end elseif info.SpecialType=='Team'then self
 .Values=teamNames()self.Reload=function()self.Values=teamNames()end end local
-default=info.Default if self.Multi then self.Value=toSet(default)else if type(
-default)=='number'and self.Values[default]~=nil and not table.find(self.Values,
-default)then default=self.Values[default]end self.Value=default end local holder
-=self:Row(40)local titled=self.Text~=''if titled then self:Title(holder,0)self.
-Label.Size=UDim2.new(0.42,-14,1,0)end local box=New('TextButton',{Name='Box',
+default=info.Default self.Ordered=self.Multi and info.Ordered==true if self.
+Multi then self.Value=toSet(default)reorder(self,default)else if type(default)==
+'number'and self.Values[default]~=nil and not table.find(self.Values,default)
+then default=self.Values[default]end self.Value=default end local holder=self:
+Row(40)local titled=self.Text~=''if titled then self:Title(holder,0)self.Label.
+Size=UDim2.new(0.42,-14,1,0)end local box=New('TextButton',{Name='Box',
 AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-12,0.5,0),Size=titled and
 UDim2.new(0.58,-18,0,28)or UDim2.new(1,-24,0,28),BackgroundColor3='Raised',
 Parent=holder})Util.Corner(box,7)local stroke=Util.Stroke(box,'Outline',1,0.2)
