@@ -1,4 +1,7 @@
--- Demo / test script. Run it in the executor after `node LibraryV2/build.mjs --install`.
+-- Demo / test script of the library. Run it in the executor after `node Library/build.mjs --install`:
+--   loadstring(readfile("CourageUI/Example.lua"))()
+-- The Live tab shows the newer pieces (wide groupbox, banner, table,
+-- ordered dropdown).
 local Library = loadstring(readfile("CourageUI/CourageUI.lua"))()
 local ThemeManager, SaveManager = Library.ThemeManager, Library.SaveManager
 local Toggles, Options = Library.Toggles, Library.Options
@@ -9,6 +12,7 @@ local Home = Window:AddTab("Home", "house")
 local Farm = Window:AddTab("Farming", "leaf")
 local Combat = Window:AddTab("Combat", "swords")
 local Misc = Window:AddTab("Misc", "layout-grid")
+local Live = Window:AddTab("Live", "radar")
 local Settings = Window:AddTab({ Name = "UI Settings", Icon = "settings", Footer = true })
 local Profile = Window:AddTab({ Name = "Profile", Icon = "user", Footer = true })
 
@@ -95,6 +99,70 @@ Actions:AddButton({ Text = "Dialog", Style = "Secondary", Func = function()
     } })
 end })
 Actions:AddButton({ Text = "Dangerous", Risky = true, DoubleClick = true, Func = function() Library:Notify("Done.") end })
+
+---------------------------------------------------------------- Live: wide groupbox, banner, table, ordered dropdown
+do
+    local KINDS = {
+        Boss = { Color = Color3.fromRGB(255, 86, 110), Icon = "skull" },
+        Meteor = { Color = Color3.fromRGB(255, 140, 70), Icon = "flame" },
+        Trader = { Color = Color3.fromRGB(190, 150, 255), Icon = "shopping-bag" },
+        Arrow = { Color = Color3.fromRGB(255, 211, 77), Icon = "sparkles" },
+    }
+    local colors = {}
+    for kind, face in pairs(KINDS) do colors[kind] = face.Color end
+
+    local Servers = Live:AddWideGroupbox("Servers", "radar")
+    local banner = Servers:AddBanner({ Title = "Server Sniper", Subtitle = "Click a row to join it.", Icon = "radar", Height = 84 })
+    local list
+    list = Servers:AddTable("DemoServers", {
+        Loading = true, Height = 190, Empty = "Nothing to snipe right now.",
+        Columns = {
+            { Key = "kind", Title = "Spawn", Width = 0.3, Kind = "chip", Colors = colors },
+            { Key = "area", Title = "Area", Width = 0.28 },
+            { Key = "players", Title = "Players", Width = 0.14 },
+            { Key = "ends", Title = "Time Left", Width = 0.15, Kind = "countdown", From = "from" },
+            { Key = "server", Title = "Server", Width = 0.13 },
+        },
+        OnClick = function(row)
+            local face = KINDS[row.kind]
+            banner:Set({ Title = row.kind, Subtitle = row.area .. "  -  " .. row.players .. " players  -  server " .. row.server,
+                Color = face.Color, Icon = face.Icon })
+            list:SetBusy(row.Id, "Joining...")
+            task.delay(2.5, function()
+                list:SetBusy(nil)
+                Library:Notify({ Title = "Sniper", Description = "Joined " .. row.server .. " (not really)." })
+            end)
+        end,
+    })
+    -- a pretend feed: rows come and go so the unfolding / folding and the countdowns can be seen
+    task.spawn(function()
+        local areas = { "Park", "Harbour", "Old Town", "Beach", "Station", "Desert Road" }
+        local kinds = { "Boss", "Meteor", "Trader", "Arrow" }
+        local random, rows, serial = Random.new(), {}, 0
+        task.wait(2)
+        while not Library.Unloaded do
+            local now = DateTime.now().UnixTimestampMillis / 1000
+            for index = #rows, 1, -1 do
+                if rows[index].ends <= now then table.remove(rows, index) end
+            end
+            if #rows < 7 and random:NextNumber() < 0.6 then
+                serial += 1
+                local life = random:NextInteger(15, 90)
+                table.insert(rows, 1, { Id = "row" .. serial, kind = kinds[random:NextInteger(1, #kinds)], area = areas[random:NextInteger(1, #areas)],
+                    players = random:NextInteger(1, 11) .. "/12", server = string.format("#%06x", random:NextInteger(0, 0xffffff)), from = now, ends = now + life })
+            end
+            list:SetRows(rows)
+            task.wait(2)
+        end
+    end)
+
+    local Order = Live:AddLeftGroupbox("Ordered dropdown", "list")
+    Order:AddDropdown("DemoRaids", { Text = "Raids", Multi = true, Ordered = true, Values = { "Nijimura", "Train", "Highway Star", "Rings", "Underworld" },
+        Default = { "Train" }, Tooltip = "The first one you tick goes first.",
+        Callback = function() Library:Notify({ Title = "Order", Description = table.concat(Options.DemoRaids.Order, " > ") }) end })
+    local Look = Live:AddRightGroupbox("Look", "sliders-horizontal")
+    Look:AddToggle("DemoRisky", { Text = "A Risky Toggle", Risky = true })
+end
 
 ---------------------------------------------------------------- Settings + Profile (the two icons under the divider)
 ThemeManager:SetFolder("CourageUI")

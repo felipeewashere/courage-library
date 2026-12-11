@@ -29,6 +29,11 @@ Library.Options.Delay:SetValue(1)
 | Window | `Library:CreateWindow`, `Window:AddTab(name, icon)`, `Window:AddDialog`, `Library:Toggle`, `Library:Unload` |
 | Tabs | `AddLeftGroupbox`, `AddRightGroupbox`, `AddLeftTabbox`, `AddRightTabbox`, `AddSubTab` |
 | Elements | `AddToggle`, `AddButton` (and `:AddButton` for a second one on the row), `AddLabel`, `AddDivider`, `AddSlider`, `AddDropdown` (single, multi, searchable, player and team lists), `AddInput`, `AddDependencyBox` |
+| Wide groupbox | `Tab:AddWideGroupbox(name, icon)` (also on a sub tab): as wide as the page, above the two columns, starts open, not draggable |
+| Table | `Box:AddTable(idx, { Columns, Height, Empty, Loading, OnClick })`, `:SetRows(rows)`, `:SetLoading`, `:SetBusy(id, text)`, `:Select(id)` (header of `src/Elements/Table.lua`) |
+| Banner | `Box:AddBanner({ Image, Title, Subtitle, Icon, Art, Color, Height })`, `:Set({...})` (`src/Elements/Banner.lua`) |
+| Ordered multi dropdown | `Ordered = true`: `option.Order` is the ticked list in tick order, `option:SetOrder(list)` restores it |
+| Glow | a toggle that is on glows softly (`assets/glow.png`), and the window has a faint accent ring |
 | Addons on a toggle or label | `:AddKeyPicker` (Toggle / Hold / Always), `:AddColorPicker` (with optional transparency) |
 | Outside the window | `Library:Notify`, `Library:SetWatermark` / `SetWatermarkVisibility`, `Library:SetKeybindMenuVisible`, tooltips (`Tooltip = "..."` on any element) |
 | Themes | `Library.ThemeManager`: 12 built-in themes, custom colours, fonts, saved custom themes |
@@ -41,9 +46,9 @@ The menu key is Right Shift. A draggable pill (logo, name, moving sound wave) op
 ## Build
 
 ```
-node LibraryV2/build.mjs              bundle src/ + addons/ into dist/CourageUI.lua (minified)
-node LibraryV2/build.mjs --readable   keep line breaks, for debugging
-node LibraryV2/build.mjs --install    also copy the bundle, Example.lua and assets/ into the Potassium workspace (CourageUI/)
+node Library/build.mjs              bundle src/ + addons/ into dist/CourageUI.lua (minified)
+node Library/build.mjs --readable   keep line breaks, for debugging
+node Library/build.mjs --install    also copy the bundle, Example.lua and assets/ into the Potassium workspace (CourageUI/)
 ```
 
 Then run `loadstring(readfile("CourageUI/Example.lua"))()` in the executor.
