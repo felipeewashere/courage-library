@@ -747,8 +747,9 @@ __modImpl()return{Map={['arrow-up-from-line']='arrow-up',['battery-charging']=
 'women']=88280644952325,['xxx']=123101921891699,['zip-file']=99550940262109}}end
 function __DARKLUA_BUNDLE_MODULES.c()local v=__DARKLUA_BUNDLE_MODULES.cache.c if
 not v then v={c=__modImpl()}__DARKLUA_BUNDLE_MODULES.cache.c=v end return v.c
-end end do local function __modImpl()return function(Library)local Assets={
-Folder='CourageUI/assets/',BaseUrl=
+end end do local function __modImpl()return function(Library)local ROOT=(type(
+getgenv)=='function'and getgenv().CourageUIFolder)or'CourageUI'Library.Folder=
+ROOT local Assets={Folder=ROOT..'/assets/',BaseUrl=
 [[https://raw.githubusercontent.com/felipeewashere/courage-library/main/v2/assets/]]
 ,IconUrl=
 [[https://raw.githubusercontent.com/deividcomsono/lucide-roblox-direct/refs/heads/main/source.lua]]
@@ -780,13 +781,14 @@ name)if id then return{Url='rbxassetid://'..id,ImageRectOffset=Vector2.zero,
 ImageRectSize=Vector2.zero}end if not iconModule then return nil end local ok,
 icon=pcall(iconModule.GetAsset,name)return ok and icon or nil end function
 Assets.LoadIcons()task.spawn(function()local ok,module=pcall(function()local
-file='CourageUI/lucide.lua'local source if canFile and isfile(file)then source=
+file=ROOT..'/lucide.lua'local source if canFile and isfile(file)then source=
 readfile(file)end if not source or#source<1000 then source=game:HttpGet(Assets.
 IconUrl)if canFile then ensureFolder(file)pcall(writefile,file,source)end end
-return loadstring(source)()end)if ok and type(module)=='table'and type(module.
-GetAsset)=='function'then Library:SetIconModule(module)end end)end function
-Assets.SetIcon(image,icon)if icon==nil or icon==''then return end if type(icon)
-=='number'or(type(icon)=='string'and tonumber(icon))then image.Image=
+source=source:gsub('BASE_PATH = "lucide%-icons"','BASE_PATH = "'..ROOT..
+'/icons"',1)return loadstring(source)()end)if ok and type(module)=='table'and
+type(module.GetAsset)=='function'then Library:SetIconModule(module)end end)end
+function Assets.SetIcon(image,icon)if icon==nil or icon==''then return end if
+type(icon)=='number'or(type(icon)=='string'and tonumber(icon))then image.Image=
 'rbxassetid://'..tostring(icon)elseif type(icon)~='string'then return elseif
 string.sub(icon,1,5)=='file:'then Assets.Apply(image,string.sub(icon,6))elseif
 string.find(icon,'://',1,true)then image.Image=icon elseif filledId(icon)then
@@ -940,9 +942,9 @@ LayoutOrder=1,Parent=keyMenu})Util.List(keyList,0)New('UIPadding',{PaddingBottom
 false function Library:RefreshKeybindMenu()if not keyMenu or keyMenuDirty then
 return end keyMenuDirty=true task.defer(function()keyMenuDirty=false if not
 keyMenu.Visible then return end for _,row in ipairs(keyRows)do Util.Destroy(row)
-end table.clear(keyRows)for index,picker in ipairs(self.KeyPickers)do if not
-picker.NoUI and picker.Value~='None'and picker.Text~=''then local active=picker:
-GetState()local row=New('TextButton',{Size=UDim2.new(1,0,0,24),
+end table.clear(keyRows)local shown={}for index,picker in ipairs(self.KeyPickers
+)do if not picker.NoUI and picker.Value~='None'and picker.Text~=''then local
+active=picker:GetState()local row=New('TextButton',{Size=UDim2.new(1,0,0,24),
 BackgroundTransparency=1,LayoutOrder=index,Parent=keyList})New('TextLabel',{
 Position=UDim2.fromOffset(12,0),Size=UDim2.new(1,-70,1,0),BackgroundTransparency
 =1,Text=picker.Text,TextSize=12,TextColor3=active and'Text'or'Dim',
@@ -951,9 +953,23 @@ Parent=row})New('TextLabel',{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-
 12,0,0),Size=UDim2.new(0,56,1,0),BackgroundTransparency=1,Text=self:
 GetKeyString(picker.Value),TextSize=12,TextColor3=active and'Accent'or'Dim',
 TextXAlignment=Enum.TextXAlignment.Right,Parent=row})row.MouseButton1Click:
-Connect(function()picker:DoClick()end)table.insert(keyRows,row)end end end)end
-function Library:SetKeybindMenuVisible(visible)if not keyMenu then buildKeyMenu(
-)end keyMenu.Visible=visible==true self:RefreshKeybindMenu()end Library.
+Connect(function()picker:DoClick()end)table.insert(keyRows,row)shown[picker.Host
+]=true end end local on={}for _,toggle in pairs(self.Toggles)do local container=
+toggle.Container local box=container and(container.Tabbox or container.Groupbox
+or container)local tab=box and box.HostTab if toggle.Value==true and not shown[
+toggle]and toggle.Text~=''and container and container.Type~='DependencyBox'and
+tab and not tab.IsFooter then table.insert(on,toggle)end end table.sort(on,
+function(a,b)return a.Text<b.Text end)for index,toggle in ipairs(on)do local row
+=New('Frame',{Size=UDim2.new(1,0,0,24),BackgroundTransparency=1,LayoutOrder=
+10000+index,Parent=keyList})New('TextLabel',{Position=UDim2.fromOffset(12,0),
+Size=UDim2.new(1,-70,1,0),BackgroundTransparency=1,Text=toggle.Text,TextSize=12,
+TextColor3='Text',TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.
+TextTruncate.AtEnd,Parent=row})New('TextLabel',{AnchorPoint=Vector2.new(1,0),
+Position=UDim2.new(1,-12,0,0),Size=UDim2.new(0,56,1,0),BackgroundTransparency=1,
+Text='On',TextSize=12,TextColor3='Accent',TextXAlignment=Enum.TextXAlignment.
+Right,Parent=row})table.insert(keyRows,row)end end)end function Library:
+SetKeybindMenuVisible(visible)if not keyMenu then buildKeyMenu()end keyMenu.
+Visible=visible==true self:RefreshKeybindMenu()end Library.
 SetKeybindViewerVisible=Library.SetKeybindMenuVisible Library.KeybindFrame=
 setmetatable({},{__index=function(_,key)if key=='Visible'then return keyMenu~=
 nil and keyMenu.Visible end if not keyMenu then buildKeyMenu()end return keyMenu
@@ -1061,100 +1077,101 @@ instant and 0 or 0.25,{ImageTransparency=(on and not self.Disabled)and 0.7 or 1}
 0.5 or 0 end function Toggle:SetValue(value)value=value and true or false if
 self.Value==value then return end self.Value=value self:Display()for _,addon in
 ipairs(self.Addons)do if addon.Type=='KeyPicker'and addon.SyncToggleState then
-addon:SyncFromToggle(value)end end self:Commit()end function Toggle:SetDisabled(
-disabled)self.Disabled=disabled==true if self.Label then self.Label.
-TextTransparency=self.Disabled and 0.55 or 0 end self:Display(true)end function
-Toggle:AddKeyPicker(idx,info)return Library.Elements.KeyPicker(self,idx,info or{
-})end function Toggle:AddColorPicker(idx,info)return Library.Elements.
-ColorPicker(self,idx,info or{})end return function(container,idx,info)info=info
-or{}local self=Base.init(Toggle,container,'Toggle',idx,info)self.Value=info.
-Default==true local holder=self:Row(34)local hit=New('TextButton',{Name='Hit',
-Size=UDim2.fromScale(1,1),BackgroundColor3='White',BackgroundTransparency=1,
-Parent=holder})self:Title(holder,44)local strip=self:AddonStrip(holder)strip.
-ZIndex=2 Library:GiveSignal(hit.MouseButton1Click:Connect(function()if self.
-Disabled then return end self:SetValue(not self.Value)end))Util.Hover(hit,
-function()Util.Tween(hit,0.15,{BackgroundTransparency=0.965})end,function()Util.
-Tween(hit,0.15,{BackgroundTransparency=1})end)local track=New('TextButton',{Name
-='Switch',Size=UDim2.fromOffset(38,20),BackgroundColor3='Raised',LayoutOrder=100
-,Parent=strip})Util.Corner(track,10)self.TrackStroke=Util.Stroke(track,'Outline'
-,1,0.3)self.Glow=New('ImageLabel',{Name='Glow',AnchorPoint=Vector2.new(0.5,0.5),
-Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromScale(3,3),
-BackgroundTransparency=1,ImageColor3='Accent',ImageTransparency=1,Parent=track})
-Library.Assets.Apply(self.Glow,'glow.png')self.Knob=New('Frame',{AnchorPoint=
-Vector2.new(0,0.5),Position=UDim2.new(0,3,0.5,0),Size=UDim2.fromOffset(14,14),
-BackgroundColor3='White',ZIndex=2,Parent=track})Util.Corner(self.Knob,7)self.
-Track=track track.MouseButton1Click:Connect(function()if self.Disabled then
-return end self:SetValue(not self.Value)end)if self.Disabled then self.Label.
-TextTransparency=0.55 end self:Display(true)self:Register()return self end end
-end function __DARKLUA_BUNDLE_MODULES.g()local v=__DARKLUA_BUNDLE_MODULES.cache.
-g if not v then v={c=__modImpl()}__DARKLUA_BUNDLE_MODULES.cache.g=v end return v
-.c end end do local function __modImpl()return function(Library,Base)local Util=
-Library.Util local New=Util.New local Button=Base.extend()local function layout(
-row)local count=#row.Buttons for index,button in ipairs(row.Buttons)do button.
-Frame.AnchorPoint=Vector2.new(0.5,0.5)button.Frame.Size=UDim2.new(1/count,-6*(
-count-1)/count,1,0)button.Frame.Position=UDim2.new((index-0.5)/count,(6*(index-1
-)-3*(count-1))/count,0.5,0)end end function Button:Display()self.Frame.
-BackgroundTransparency=self.Disabled and 0.6 or 0 self.Caption.TextTransparency=
-self.Disabled and 0.5 or 0 end function Button:SetText(text)self.Text=Library.
-Translate(text)self.Caption.Text=self.Text end function Button:SetVisible(
-visible)self.Visible=visible~=false if self.IsSub then self.Frame.Visible=self.
-Visible else self:Refresh()end end function Button:AddButton(a,b)local info=
-type(a)=='table'and a or{Text=a,Func=b}return Button.build(self.Container,info,
-self.RowData)end function Button.build(container,info,row)local self if row then
-self=setmetatable({Type='Button',Info=info,Container=container,Addons={},IsSub=
-true,Text=Library.Translate(info.Text or''),Visible=true,Disabled=info.Disabled
-==true},Button)else self=Base.init(Button,container,'Button',nil,info)local
-holder=self:Row(42)row={Buttons={},Frame=New('Frame',{Position=UDim2.fromOffset(
-12,7),Size=UDim2.new(1,-24,0,29),BackgroundTransparency=1,Parent=holder})}end
-self.RowData=row self.Func=info.Func or info.Callback local risky=info.Risky==
-true local secondary=info.Style=='Secondary'local frame=New('TextButton',{Name=
-'Button',BackgroundColor3=risky and'Red'or(secondary and'Raised'or'Accent'),
-Parent=row.Frame})Util.Corner(frame,8)if not secondary then New('UIGradient',{
-Rotation=90,Color=ColorSequence.new(Color3.new(1,1,1),Color3.new(0.72,0.72,0.8))
-,Parent=frame})else Util.Stroke(frame,'Outline',1,0.2)end local shine=New(
-'Frame',{Name='Shine',Size=UDim2.fromScale(1,1),BackgroundColor3='White',
-BackgroundTransparency=1,Parent=frame})Util.Corner(shine,8)local caption=New(
-'TextLabel',{Size=UDim2.new(1,-12,1,0),Position=UDim2.fromOffset(6,0),
-BackgroundTransparency=1,Text=self.Text,FontFace='FontSemi',TextSize=13,
-TextColor3=secondary and'Text'or'White',TextTruncate=Enum.TextTruncate.AtEnd,
-Parent=frame})local scale=New('UIScale',{Parent=frame})self.Frame,self.Caption=
-frame,caption if info.Tooltip then Library:AddTooltip(frame,info.Tooltip)end
-Util.Hover(frame,function()if not self.Disabled then Util.Tween(shine,0.15,{
-BackgroundTransparency=0.88})end end,function()Util.Tween(shine,0.15,{
-BackgroundTransparency=1})end)Library:GiveSignal(frame.MouseButton1Down:Connect(
-function()if not self.Disabled then Util.Tween(scale,0.08,{Scale=0.96})end end))
-Library:GiveSignal(frame.InputEnded:Connect(function(input)if Util.IsClick(input
-)then Util.Tween(scale,0.18,{Scale=1},Enum.EasingStyle.Back)end end))local armed
-=false Library:GiveSignal(frame.MouseButton1Click:Connect(function()if self.
-Disabled then return end if info.DoubleClick and not armed then armed=true
-caption.Text='Are you sure?'task.delay(1.5,function()if armed then armed=false
-caption.Text=self.Text end end)return end armed=false caption.Text=self.Text
-Util.Safe(self.Func)end))table.insert(row.Buttons,self)layout(row)self:Display()
-return self end return function(container,a,b)local info=type(a)=='table'and a
-or{Text=a,Func=b}return Button.build(container,info,nil)end end end function
-__DARKLUA_BUNDLE_MODULES.h()local v=__DARKLUA_BUNDLE_MODULES.cache.h if not v
-then v={c=__modImpl()}__DARKLUA_BUNDLE_MODULES.cache.h=v end return v.c end end
-do local function __modImpl()return function(Library,Base)local Util=Library.
-Util local New=Util.New local Label=Base.extend()function Label:AddKeyPicker(idx
-,info)return Library.Elements.KeyPicker(self,idx,info or{})end function Label:
-AddColorPicker(idx,info)return Library.Elements.ColorPicker(self,idx,info or{})
-end local function label(container,a,b,c)local idx,info if type(b)=='table'then
-idx,info=a,b elseif type(a)=='table'then info=a else idx,info=c,{Text=a,DoesWrap
-=b}end local self=Base.init(Label,container,'Label',idx,info)if info.DoesWrap
-then local holder=self:Row(0)holder.AutomaticSize=Enum.AutomaticSize.Y New(
-'UIPadding',{PaddingTop=UDim.new(0,8),PaddingBottom=UDim.new(0,8),Parent=holder}
-)holder.Line.Position=UDim2.fromOffset(12,-8)self.Label=New('TextLabel',{Name=
-'Title',Position=UDim2.fromOffset(14,0),Size=UDim2.new(1,-28,0,0),AutomaticSize=
-Enum.AutomaticSize.Y,BackgroundTransparency=1,Text=self.Text,TextWrapped=true,
-RichText=true,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Risky and
-'Red'or'Dim',TextSize=13,Parent=holder})else local holder=self:Row(30)self:
-Title(holder,0)self.Label.RichText=true end self:Register()return self end local
-Divider=Base.extend()local function divider(container)local self=Base.init(
-Divider,container,'Divider',nil,{})local holder=self:Row(11)holder.Line.Visible=
-false local line=New('Frame',{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(
-0,12,0.5,0),Size=UDim2.new(1,-24,0,1),BackgroundColor3='Accent',Parent=holder})
-New('UIGradient',{Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,
-1),NumberSequenceKeypoint.new(0.5,0.2),NumberSequenceKeypoint.new(1,1)}),Parent=
+addon:SyncFromToggle(value)end end Library:RefreshKeybindMenu()self:Commit()end
+function Toggle:SetDisabled(disabled)self.Disabled=disabled==true if self.Label
+then self.Label.TextTransparency=self.Disabled and 0.55 or 0 end self:Display(
+true)end function Toggle:AddKeyPicker(idx,info)return Library.Elements.
+KeyPicker(self,idx,info or{})end function Toggle:AddColorPicker(idx,info)return
+Library.Elements.ColorPicker(self,idx,info or{})end return function(container,
+idx,info)info=info or{}local self=Base.init(Toggle,container,'Toggle',idx,info)
+self.Value=info.Default==true local holder=self:Row(34)local hit=New(
+'TextButton',{Name='Hit',Size=UDim2.fromScale(1,1),BackgroundColor3='White',
+BackgroundTransparency=1,Parent=holder})self:Title(holder,44)local strip=self:
+AddonStrip(holder)strip.ZIndex=2 Library:GiveSignal(hit.MouseButton1Click:
+Connect(function()if self.Disabled then return end self:SetValue(not self.Value)
+end))Util.Hover(hit,function()Util.Tween(hit,0.15,{BackgroundTransparency=0.965}
+)end,function()Util.Tween(hit,0.15,{BackgroundTransparency=1})end)local track=
+New('TextButton',{Name='Switch',Size=UDim2.fromOffset(38,20),BackgroundColor3=
+'Raised',LayoutOrder=100,Parent=strip})Util.Corner(track,10)self.TrackStroke=
+Util.Stroke(track,'Outline',1,0.3)self.Glow=New('ImageLabel',{Name='Glow',
+AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.
+fromScale(3,3),BackgroundTransparency=1,ImageColor3='Accent',ImageTransparency=1
+,Parent=track})Library.Assets.Apply(self.Glow,'glow.png')self.Knob=New('Frame',{
+AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,3,0.5,0),Size=UDim2.
+fromOffset(14,14),BackgroundColor3='White',ZIndex=2,Parent=track})Util.Corner(
+self.Knob,7)self.Track=track track.MouseButton1Click:Connect(function()if self.
+Disabled then return end self:SetValue(not self.Value)end)if self.Disabled then
+self.Label.TextTransparency=0.55 end self:Display(true)self:Register()return
+self end end end function __DARKLUA_BUNDLE_MODULES.g()local v=
+__DARKLUA_BUNDLE_MODULES.cache.g if not v then v={c=__modImpl()}
+__DARKLUA_BUNDLE_MODULES.cache.g=v end return v.c end end do local function 
+__modImpl()return function(Library,Base)local Util=Library.Util local New=Util.
+New local Button=Base.extend()local function layout(row)local count=#row.Buttons
+for index,button in ipairs(row.Buttons)do button.Frame.AnchorPoint=Vector2.new(
+0.5,0.5)button.Frame.Size=UDim2.new(1/count,-6*(count-1)/count,1,0)button.Frame.
+Position=UDim2.new((index-0.5)/count,(6*(index-1)-3*(count-1))/count,0.5,0)end
+end function Button:Display()self.Frame.BackgroundTransparency=self.Disabled and
+0.6 or 0 self.Caption.TextTransparency=self.Disabled and 0.5 or 0 end function
+Button:SetText(text)self.Text=Library.Translate(text)self.Caption.Text=self.Text
+end function Button:SetVisible(visible)self.Visible=visible~=false if self.IsSub
+then self.Frame.Visible=self.Visible else self:Refresh()end end function Button:
+AddButton(a,b)local info=type(a)=='table'and a or{Text=a,Func=b}return Button.
+build(self.Container,info,self.RowData)end function Button.build(container,info,
+row)local self if row then self=setmetatable({Type='Button',Info=info,Container=
+container,Addons={},IsSub=true,Text=Library.Translate(info.Text or''),Visible=
+true,Disabled=info.Disabled==true},Button)else self=Base.init(Button,container,
+'Button',nil,info)local holder=self:Row(42)row={Buttons={},Frame=New('Frame',{
+Position=UDim2.fromOffset(12,7),Size=UDim2.new(1,-24,0,29),
+BackgroundTransparency=1,Parent=holder})}end self.RowData=row self.Func=info.
+Func or info.Callback local risky=info.Risky==true local secondary=info.Style==
+'Secondary'local frame=New('TextButton',{Name='Button',BackgroundColor3=risky
+and'Red'or(secondary and'Raised'or'Accent'),Parent=row.Frame})Util.Corner(frame,
+8)if not secondary then New('UIGradient',{Rotation=90,Color=ColorSequence.new(
+Color3.new(1,1,1),Color3.new(0.72,0.72,0.8)),Parent=frame})else Util.Stroke(
+frame,'Outline',1,0.2)end local shine=New('Frame',{Name='Shine',Size=UDim2.
+fromScale(1,1),BackgroundColor3='White',BackgroundTransparency=1,Parent=frame})
+Util.Corner(shine,8)local caption=New('TextLabel',{Size=UDim2.new(1,-12,1,0),
+Position=UDim2.fromOffset(6,0),BackgroundTransparency=1,Text=self.Text,FontFace=
+'FontSemi',TextSize=13,TextColor3=secondary and'Text'or'White',TextTruncate=Enum
+.TextTruncate.AtEnd,Parent=frame})local scale=New('UIScale',{Parent=frame})self.
+Frame,self.Caption=frame,caption if info.Tooltip then Library:AddTooltip(frame,
+info.Tooltip)end Util.Hover(frame,function()if not self.Disabled then Util.
+Tween(shine,0.15,{BackgroundTransparency=0.88})end end,function()Util.Tween(
+shine,0.15,{BackgroundTransparency=1})end)Library:GiveSignal(frame.
+MouseButton1Down:Connect(function()if not self.Disabled then Util.Tween(scale,
+0.08,{Scale=0.96})end end))Library:GiveSignal(frame.InputEnded:Connect(function(
+input)if Util.IsClick(input)then Util.Tween(scale,0.18,{Scale=1},Enum.
+EasingStyle.Back)end end))local armed=false Library:GiveSignal(frame.
+MouseButton1Click:Connect(function()if self.Disabled then return end if info.
+DoubleClick and not armed then armed=true caption.Text='Are you sure?'task.
+delay(1.5,function()if armed then armed=false caption.Text=self.Text end end)
+return end armed=false caption.Text=self.Text Util.Safe(self.Func)end))table.
+insert(row.Buttons,self)layout(row)self:Display()return self end return function
+(container,a,b)local info=type(a)=='table'and a or{Text=a,Func=b}return Button.
+build(container,info,nil)end end end function __DARKLUA_BUNDLE_MODULES.h()local
+v=__DARKLUA_BUNDLE_MODULES.cache.h if not v then v={c=__modImpl()}
+__DARKLUA_BUNDLE_MODULES.cache.h=v end return v.c end end do local function 
+__modImpl()return function(Library,Base)local Util=Library.Util local New=Util.
+New local Label=Base.extend()function Label:AddKeyPicker(idx,info)return Library
+.Elements.KeyPicker(self,idx,info or{})end function Label:AddColorPicker(idx,
+info)return Library.Elements.ColorPicker(self,idx,info or{})end local function 
+label(container,a,b,c)local idx,info if type(b)=='table'then idx,info=a,b elseif
+type(a)=='table'then info=a else idx,info=c,{Text=a,DoesWrap=b}end local self=
+Base.init(Label,container,'Label',idx,info)if info.DoesWrap then local holder=
+self:Row(0)holder.AutomaticSize=Enum.AutomaticSize.Y New('UIPadding',{PaddingTop
+=UDim.new(0,8),PaddingBottom=UDim.new(0,8),Parent=holder})holder.Line.Position=
+UDim2.fromOffset(12,-8)self.Label=New('TextLabel',{Name='Title',Position=UDim2.
+fromOffset(14,0),Size=UDim2.new(1,-28,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,Text=self.Text,TextWrapped=true,RichText=true,
+TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Risky and'Red'or'Dim',
+TextSize=13,Parent=holder})else local holder=self:Row(30)self:Title(holder,0)
+self.Label.RichText=true end self:Register()return self end local Divider=Base.
+extend()local function divider(container)local self=Base.init(Divider,container,
+'Divider',nil,{})local holder=self:Row(11)holder.Line.Visible=false local line=
+New('Frame',{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,12,0.5,0),Size=
+UDim2.new(1,-24,0,1),BackgroundColor3='Accent',Parent=holder})New('UIGradient',{
+Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),
+NumberSequenceKeypoint.new(0.5,0.2),NumberSequenceKeypoint.new(1,1)}),Parent=
 line})return self end return label,divider end end function
 __DARKLUA_BUNDLE_MODULES.i()local v=__DARKLUA_BUNDLE_MODULES.cache.i if not v
 then v={c=__modImpl()}__DARKLUA_BUNDLE_MODULES.cache.i=v end return v.c end end
@@ -2060,84 +2077,85 @@ local Services=Util.Services local Assets=Library.Assets local Layout={Columns={
 Filled.Icons)do if not seen[name]then table.insert(rest,name)end end table.sort(
 rest)table.move(rest,1,#rest,#ICONS+1,ICONS)end local canFile=type(isfile)==
 'function'and type(readfile)=='function'and type(writefile)=='function'local 
-function path()return Library.LayoutFile or('CourageUI/layout_'..tostring(game.
-GameId)..'.json')end function Layout.Load()if not canFile then return end pcall(
-function()if not isfile(path())then return end local data=Services.HttpService:
-JSONDecode(readfile(path()))if type(data)=='table'then Layout.Data={tabs=data.
-tabs or{},order=data.order or{},moves=data.moves or{}}end end)end function
-Layout.Save()local window,data=Library.Window,Layout.Data data.moves={}for key,
-box in pairs(Layout.Boxes)do if box.Moved then data.moves[key]={column=box.
-Column.Key,index=table.find(box.Column.Groupboxes,box)or 1}end end local tabs={}
-for _,tab in ipairs(window.Tabs)do if not tab.IsFooter then table.insert(tabs,
-tab)end end table.sort(tabs,function(a,b)return a.Button.LayoutOrder<b.Button.
-LayoutOrder end)data.order={}for index,tab in ipairs(tabs)do data.order[index]=
-tab.Key end if not canFile then return end pcall(function()local built=''local
-parts=string.split(path(),'/')parts[#parts]=nil for _,part in ipairs(parts)do
-built=built..part if not isfolder(built)then makefolder(built)end built=built..
-'/'end writefile(path(),Services.HttpService:JSONEncode(data))end)end local 
-function renumber(column)for index,box in ipairs(column.Groupboxes)do box.Frame.
-LayoutOrder=index*2 end column.Order=#column.Groupboxes*2 if column.Owner then
-column.Owner:RefreshEmpty()end end function Layout.Move(box,column,index)local
-from=box.Column local at=table.find(from.Groupboxes,box)if at then table.remove(
-from.Groupboxes,at)end table.insert(column.Groupboxes,math.clamp(index,1,#column
-.Groupboxes+1),box)box.Column=column box.Frame.Parent=column.Frame renumber(from
-)if column~=from then renumber(column)end end function Layout.RegisterColumn(
-column)Layout.Columns[column.Key]=column end function Layout.RegisterBox(box)
-local key=box.Column.Key..'|'..box.Name while Layout.Boxes[key]do key=key..'+'
-end box.Key,box.Home=key,box.Column Layout.Boxes[key]=box Layout.Schedule()end
-function Layout.Apply()local list={}for key,move in pairs(Layout.Data.moves)do
-local box,column=Layout.Boxes[key],Layout.Columns[move.column]if box and column
-and not box.Applied then table.insert(list,{box,column,tonumber(move.index)or 1}
-)end end table.sort(list,function(a,b)return a[3]<b[3]end)for _,item in ipairs(
-list)do item[1].Applied,item[1].Moved=true,true Layout.Move(item[1],item[2],item
-[3])end local window,order=Library.Window,Layout.Data.order if window and#order>
-0 then for _,tab in ipairs(window.Tabs)do if not tab.IsFooter then local index=
-table.find(order,tab.Key)if index then tab.Button.LayoutOrder=index elseif tab.
-Button.LayoutOrder<500 then tab.Button.LayoutOrder+=500 end end end end end
-local pending=false function Layout.Schedule()if pending then return end pending
-=true task.delay(0.25,function()pending=false if not Library.Unloaded then
-Layout.Apply()end end)end function Layout.HeaderDrag(box)local start,dragging,
-ghost,marker,target,targetIndex,last,stepper local function update(pointer)local
-inset=Services.GuiService:GetGuiInset()ghost.Position=UDim2.fromOffset(pointer.X
-+inset.X,pointer.Y+inset.Y)local window=Library.Window for _,tab in ipairs(
-window.Tabs)do if tab~=window.ActiveTab and tab.Button.Visible and Util.Inside(
-tab.Button,pointer)then tab:Show()end end local tab=window.ActiveTab for _,sub
-in ipairs(tab.SubTabs)do if sub~=tab.ActiveSub and Util.Inside(sub.Button,
-pointer)then sub:Show()end end local page=(tab.ActiveSub or tab).Page local
-frame=page.Frame local column=pointer.X<frame.AbsolutePosition.X+frame.
-AbsoluteSize.X/2 and page.Left or page.Right local index,before=1,nil for _,
-other in ipairs(column.Groupboxes)do if other~=box then if other.Frame.Visible
-and pointer.Y<other.Frame.AbsolutePosition.Y+other.Frame.AbsoluteSize.Y/2 then
-before=other break end index+=1 end end target,targetIndex=column,index marker.
-LayoutOrder=before and(before.Frame.LayoutOrder-1)or 100000 marker.Parent=column
-.Frame end local function autoScroll(dt)local window=Library.Window local tab=
-window.ActiveTab for _,scroll in ipairs({window.TabList,(tab.ActiveSub or tab).
-Page.Frame})do local position,size=scroll.AbsolutePosition,scroll.AbsoluteSize
-if last.X>=position.X and last.X<=position.X+size.X then local direction=0 if
-last.Y<position.Y+46 and last.Y>position.Y-30 then direction=-1 elseif last.Y>
-position.Y+size.Y-46 and last.Y<position.Y+size.Y+30 then direction=1 end if
-direction~=0 then local limit=math.max(0,scroll.AbsoluteCanvasSize.Y-size.Y)/
-Library.DPIScale local y=math.clamp(scroll.CanvasPosition.Y+direction*dt*520,0,
-limit)if y~=scroll.CanvasPosition.Y then scroll.CanvasPosition=Vector2.new(0,y)
-update(last)end end end end end Util.Drag(box.Header,function(pointer)start,
-dragging,target=pointer,false,nil end,function(pointer)if not dragging then if(
-pointer-start).Magnitude<8 then return end dragging=true Library:ClosePopup()
-ghost=New('Frame',{AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(180,36
-),BackgroundColor3='Main',ZIndex=150,Parent=Library.Overlay})New('UIScale',{
-Scale=Library.DPIScale,Parent=ghost})Util.Corner(ghost,10)Util.Stroke(ghost,
-'Accent',1.5)New('TextLabel',{Size=UDim2.new(1,-20,1,0),Position=UDim2.
-fromOffset(10,0),BackgroundTransparency=1,Text=box.Name,FontFace='FontBold',
-TextSize=13,TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=151,Parent=ghost})marker
-=New('Frame',{Name='DropMarker',Size=UDim2.new(1,0,0,3),BackgroundColor3=
-'Accent'})Util.Corner(marker,2)box.Card.BackgroundTransparency=0.6 stepper=
-Services.RunService.RenderStepped:Connect(autoScroll)end last=pointer update(
-pointer)end,function()if not dragging then return box:ToggleCollapsed()end if
-stepper then stepper:Disconnect()end Util.Destroy(ghost)Util.Destroy(marker)box.
-Card.BackgroundTransparency=0 if not target then return end local from=box.
-Column Layout.Move(box,target,targetIndex)for _,column in ipairs({from,target})
-do for _,other in ipairs(column.Groupboxes)do if other.Key then other.Moved,
-other.Applied=true,true end end end Layout.Save()end)end function Layout.TabDrag
-(tab)local start,dragging Util.Drag(tab.Button,function(pointer)start,dragging=
+function path()return Library.LayoutFile or((Library.Folder or'CourageUI')..
+'/layout_'..tostring(game.GameId)..'.json')end function Layout.Load()if not
+canFile then return end pcall(function()if not isfile(path())then return end
+local data=Services.HttpService:JSONDecode(readfile(path()))if type(data)==
+'table'then Layout.Data={tabs=data.tabs or{},order=data.order or{},moves=data.
+moves or{}}end end)end function Layout.Save()local window,data=Library.Window,
+Layout.Data data.moves={}for key,box in pairs(Layout.Boxes)do if box.Moved then
+data.moves[key]={column=box.Column.Key,index=table.find(box.Column.Groupboxes,
+box)or 1}end end local tabs={}for _,tab in ipairs(window.Tabs)do if not tab.
+IsFooter then table.insert(tabs,tab)end end table.sort(tabs,function(a,b)return
+a.Button.LayoutOrder<b.Button.LayoutOrder end)data.order={}for index,tab in
+ipairs(tabs)do data.order[index]=tab.Key end if not canFile then return end
+pcall(function()local built=''local parts=string.split(path(),'/')parts[#parts]=
+nil for _,part in ipairs(parts)do built=built..part if not isfolder(built)then
+makefolder(built)end built=built..'/'end writefile(path(),Services.HttpService:
+JSONEncode(data))end)end local function renumber(column)for index,box in ipairs(
+column.Groupboxes)do box.Frame.LayoutOrder=index*2 end column.Order=#column.
+Groupboxes*2 if column.Owner then column.Owner:RefreshEmpty()end end function
+Layout.Move(box,column,index)local from=box.Column local at=table.find(from.
+Groupboxes,box)if at then table.remove(from.Groupboxes,at)end table.insert(
+column.Groupboxes,math.clamp(index,1,#column.Groupboxes+1),box)box.Column=column
+box.Frame.Parent=column.Frame renumber(from)if column~=from then renumber(column
+)end end function Layout.RegisterColumn(column)Layout.Columns[column.Key]=column
+end function Layout.RegisterBox(box)local key=box.Column.Key..'|'..box.Name
+while Layout.Boxes[key]do key=key..'+'end box.Key,box.Home=key,box.Column Layout
+.Boxes[key]=box Layout.Schedule()end function Layout.Apply()local list={}for key
+,move in pairs(Layout.Data.moves)do local box,column=Layout.Boxes[key],Layout.
+Columns[move.column]if box and column and not box.Applied then table.insert(list
+,{box,column,tonumber(move.index)or 1})end end table.sort(list,function(a,b)
+return a[3]<b[3]end)for _,item in ipairs(list)do item[1].Applied,item[1].Moved=
+true,true Layout.Move(item[1],item[2],item[3])end local window,order=Library.
+Window,Layout.Data.order if window and#order>0 then for _,tab in ipairs(window.
+Tabs)do if not tab.IsFooter then local index=table.find(order,tab.Key)if index
+then tab.Button.LayoutOrder=index elseif tab.Button.LayoutOrder<500 then tab.
+Button.LayoutOrder+=500 end end end end end local pending=false function Layout.
+Schedule()if pending then return end pending=true task.delay(0.25,function()
+pending=false if not Library.Unloaded then Layout.Apply()end end)end function
+Layout.HeaderDrag(box)local start,dragging,ghost,marker,target,targetIndex,last,
+stepper local function update(pointer)local inset=Services.GuiService:
+GetGuiInset()ghost.Position=UDim2.fromOffset(pointer.X+inset.X,pointer.Y+inset.Y
+)local window=Library.Window for _,tab in ipairs(window.Tabs)do if tab~=window.
+ActiveTab and tab.Button.Visible and Util.Inside(tab.Button,pointer)then tab:
+Show()end end local tab=window.ActiveTab for _,sub in ipairs(tab.SubTabs)do if
+sub~=tab.ActiveSub and Util.Inside(sub.Button,pointer)then sub:Show()end end
+local page=(tab.ActiveSub or tab).Page local frame=page.Frame local column=
+pointer.X<frame.AbsolutePosition.X+frame.AbsoluteSize.X/2 and page.Left or page.
+Right local index,before=1,nil for _,other in ipairs(column.Groupboxes)do if
+other~=box then if other.Frame.Visible and pointer.Y<other.Frame.
+AbsolutePosition.Y+other.Frame.AbsoluteSize.Y/2 then before=other break end
+index+=1 end end target,targetIndex=column,index marker.LayoutOrder=before and(
+before.Frame.LayoutOrder-1)or 100000 marker.Parent=column.Frame end local 
+function autoScroll(dt)local window=Library.Window local tab=window.ActiveTab
+for _,scroll in ipairs({window.TabList,(tab.ActiveSub or tab).Page.Frame})do
+local position,size=scroll.AbsolutePosition,scroll.AbsoluteSize if last.X>=
+position.X and last.X<=position.X+size.X then local direction=0 if last.Y<
+position.Y+46 and last.Y>position.Y-30 then direction=-1 elseif last.Y>position.
+Y+size.Y-46 and last.Y<position.Y+size.Y+30 then direction=1 end if direction~=0
+then local limit=math.max(0,scroll.AbsoluteCanvasSize.Y-size.Y)/Library.DPIScale
+local y=math.clamp(scroll.CanvasPosition.Y+direction*dt*520,0,limit)if y~=scroll
+.CanvasPosition.Y then scroll.CanvasPosition=Vector2.new(0,y)update(last)end end
+end end end Util.Drag(box.Header,function(pointer)start,dragging,target=pointer,
+false,nil end,function(pointer)if not dragging then if(pointer-start).Magnitude<
+8 then return end dragging=true Library:ClosePopup()ghost=New('Frame',{
+AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(180,36),BackgroundColor3=
+'Main',ZIndex=150,Parent=Library.Overlay})New('UIScale',{Scale=Library.DPIScale,
+Parent=ghost})Util.Corner(ghost,10)Util.Stroke(ghost,'Accent',1.5)New(
+'TextLabel',{Size=UDim2.new(1,-20,1,0),Position=UDim2.fromOffset(10,0),
+BackgroundTransparency=1,Text=box.Name,FontFace='FontBold',TextSize=13,
+TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=151,Parent=ghost})marker=New('Frame'
+,{Name='DropMarker',Size=UDim2.new(1,0,0,3),BackgroundColor3='Accent'})Util.
+Corner(marker,2)box.Card.BackgroundTransparency=0.6 stepper=Services.RunService.
+RenderStepped:Connect(autoScroll)end last=pointer update(pointer)end,function()
+if not dragging then return box:ToggleCollapsed()end if stepper then stepper:
+Disconnect()end Util.Destroy(ghost)Util.Destroy(marker)box.Card.
+BackgroundTransparency=0 if not target then return end local from=box.Column
+Layout.Move(box,target,targetIndex)for _,column in ipairs({from,target})do for _
+,other in ipairs(column.Groupboxes)do if other.Key then other.Moved,other.
+Applied=true,true end end end Layout.Save()end)end function Layout.TabDrag(tab)
+local start,dragging Util.Drag(tab.Button,function(pointer)start,dragging=
 pointer,false end,function(pointer)if not dragging then if math.abs(pointer.Y-
 start.Y)<8 then return end dragging=true end local tabs={}for _,other in ipairs(
 tab.Window.Tabs)do if other~=tab and not other.IsFooter then table.insert(tabs,
@@ -2346,160 +2364,162 @@ page.Right)return page end local PageMethods={}local function place(self,right)
 local tab,page=self.Tab or self,self.Page if tab.Open then return right and page
 .Right or page.Left,false end return#page.Right.Groupboxes<#page.Left.Groupboxes
 and page.Right or page.Left,true end local function groupbox(self,right,name,
-icon)local column,collapsed=place(self,right)return Library._Groupbox(column,
-name,icon,collapsed)end function PageMethods:AddLeftGroupbox(name,icon)return
-groupbox(self,false,name,icon)end function PageMethods:AddRightGroupbox(name,
-icon)return groupbox(self,true,name,icon)end function PageMethods:AddGroupbox(
-info)info=info or{}return groupbox(self,info.Side==2 or info.Side=='Right',info.
-Name,info.IconName or info.Icon)end function PageMethods:AddWideGroupbox(name,
-icon)local top=self.Page.Top top.Frame.Visible=true local box=Library._Groupbox(
-top,name,icon,false)local tab=self.Tab or self if tab.RefreshEmpty then tab:
-RefreshEmpty()end return box end function PageMethods:AddLeftTabbox(name)return
-Library._Tabbox((place(self,false)),name)end function PageMethods:AddRightTabbox
-(name)return Library._Tabbox((place(self,true)),name)end function PageMethods:
-AddTabbox(info)info=info or{}return Library._Tabbox((place(self,info.Side==2 or
-info.Side=='Right')),info.Name)end function PageMethods:Resize()end local SubTab
-=setmetatable({},{__index=PageMethods})SubTab.__index=SubTab function SubTab:
-Show()local tab=self.Tab for _,sub in ipairs(tab.SubTabs)do local active=sub==
-self sub.Page.Frame.Visible=active Util.TweenTheme(sub.Button,0.18,{TextColor3=
-active and'Text'or'Dim'})Util.Tween(sub.Underline,0.18,{Size=UDim2.new(active
-and 1 or 0,0,0,2)})end tab.ActiveSub=self tab.Window:Flash()Library:ClosePopup()
-tab:RefreshEmpty()end local Tab=setmetatable({},{__index=PageMethods})Tab.
-__index=Tab function Tab:_paint(active,instant)local time=instant and 0 or 0.2
-Util.Tween(self.Button,time,{BackgroundTransparency=active and 0.86 or 1})Util.
-Tween(self.Bar,time,{Size=UDim2.fromOffset(3,active and 22 or 0)})if self.Icon
-then Util.Tween(self.Icon,time,{ImageTransparency=active and 0 or 0.45})end if
-self.Letter then Util.TweenTheme(self.Letter,time,{TextColor3=active and'Text'or
-'Dim'})end end function Tab:Show()local window=self.Window if window.ActiveTab==
-self then return end Library:ClosePopup()local previous=window.ActiveTab if
-previous then previous.Holder.Visible=false previous:_paint(false)end window.
-ActiveTab=self Library.ActiveTab=self self:_paint(true)self.Holder.Visible=true
-window:Flash()self:RefreshEmpty()end function Tab:RefreshEmpty()if not self.
-EmptyLabel then return end local page=(self.ActiveSub or self).Page self.
-EmptyLabel.Visible=#page.Left.Groupboxes+#page.Right.Groupboxes+#page.Top.
-Groupboxes==0 end function Tab:SetImage(image)if not self.Avatar then self.
-Avatar=New('ImageLabel',{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.
-fromScale(0.5,0.5),Size=UDim2.fromOffset(30,30),BackgroundColor3='Raised',
-ScaleType=Enum.ScaleType.Crop,Parent=self.Button})Util.Corner(self.Avatar,15)
-Util.Stroke(self.Avatar,'Outline')end Assets.SetIcon(self.Avatar,image)if self.
-Icon then self.Icon.Visible=false end if self.Letter then self.Letter.Visible=
-false end end function Tab:AddSubTab(name,icon)name=Library.Translate(name or'')
-if not self.SubBar then self.SubBar=New('Frame',{Name='SubTabs',Size=UDim2.new(1
-,0,0,42),BackgroundTransparency=1,Parent=self.Holder})Util.List(self.SubBar,6,
-Enum.FillDirection.Horizontal,Enum.HorizontalAlignment.Left,Enum.
-VerticalAlignment.Center)New('UIPadding',{PaddingLeft=UDim.new(0,12),PaddingTop=
-UDim.new(0,6),Parent=self.SubBar})self.SubBar.Visible=false self.Page.Frame.
-Visible=false end if#self.SubTabs==1 then self.SubBar.Visible=true self.Pages.
-Position=UDim2.fromOffset(0,38)self.Pages.Size=UDim2.new(1,0,1,-38)end local
-button=New('TextButton',{Size=UDim2.fromOffset(0,26),AutomaticSize=Enum.
-AutomaticSize.X,BackgroundColor3='AccentSoft',BackgroundTransparency=1,Text=name
-,FontFace='FontSemi',TextSize=13,TextColor3='Dim',LayoutOrder=#self.SubTabs+1,
-Parent=self.SubBar})Util.Pad(button,10,0)local underline=New('Frame',{
-AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,2),Size=UDim2.new(0,0,
-0,2),BackgroundColor3='Accent',Parent=button})Util.Corner(underline,1)local sub=
-setmetatable({Type='SubTab',Name=name,Tab=self,Button=button,Underline=underline
-,Page=newPage(self.Pages,self.Key..'/'..name,self)},SubTab)table.insert(self.
-SubTabs,sub)Library:GiveSignal(button.MouseButton1Click:Connect(function()if
-self.ActiveSub~=sub then sub:Show()end end))if#self.SubTabs==1 then self.
-ActiveSub=sub sub.Page.Frame.Visible=true underline.Size=UDim2.new(1,0,0,2)Util.
-Register(button,{TextColor3='Text'})end return sub end function Tab:SetOrder(
-order)self.Order=order self.Button.LayoutOrder=order end function Tab:SetVisible
-(visible)self.Button.Visible=visible~=false end function Tab:SetTooltip(text)
-Library:AddTooltip(self.Button,text)end local Window={}Window.__index=Window
-function Window:AddTab(a,b,c)local info=type(a)=='table'and a or{Name=a,Icon=b}
-if type(c)=='table'then for key,value in pairs(c)do info[key]=value end end
-local name=Library.Translate(info.Name or'Tab')local footer=info.Footer==true or
-(info.Footer==nil and table.find(self.FooterTabs,info.Name)~=nil)self.TabCount+=
-1 local button=New('TextButton',{Name=name,Size=UDim2.fromOffset(44,44),
-BackgroundColor3='Accent',BackgroundTransparency=1,LayoutOrder=(footer and info.
-Name=='Profile')and 0 or self.TabCount,Parent=footer and self.Footer or self.
-TabList})Util.Corner(button,10)local bar=New('Frame',{Name='Bar',AnchorPoint=
-Vector2.new(0,0.5),Position=UDim2.new(0,0,0.5,0),Size=UDim2.fromOffset(3,0),
-BackgroundColor3='Accent',Parent=button})Util.Corner(bar,2)local tab=
-setmetatable({Type='Tab',Name=name,Key=info.Key or name,IsFooter=footer,Open=
-footer or info.Name=='Credits',Window=self,Button=button,Bar=bar,SubTabs={},
-Order=self.TabCount},Tab)if footer and(info.Name=='UI Settings'or info.Name==
-'Settings')then info.Icon='settings-minimalistic'end if info.Icon and info.Icon
-~=''then local icon=21 tab.Icon=New('ImageLabel',{AnchorPoint=Vector2.new(0.5,
-0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(icon,icon),
-BackgroundTransparency=1,ImageColor3='Text',ImageTransparency=0.45,Parent=button
-})Assets.SetIcon(tab.Icon,info.Icon)else tab.Letter=New('TextLabel',{Size=UDim2.
-fromScale(1,1),BackgroundTransparency=1,Text=string.upper(string.sub(name,1,1)),
-FontFace='FontBold',TextSize=17,TextColor3='Dim',Parent=button})end Library:
-AddTooltip(button,function()return info.Description and(tab.Name..'\n'..info.
-Description)or tab.Name end)tab.Holder=New('Frame',{Name=name,Size=UDim2.
-fromScale(1,1),BackgroundTransparency=1,Visible=false,Parent=self.Body})tab.
-Pages=New('Frame',{Name='Pages',Size=UDim2.fromScale(1,1),BackgroundTransparency
-=1,Parent=tab.Holder})tab.Page=newPage(tab.Pages,tab.Key,tab)tab.Page.Frame.
-Visible=true if footer then Library:GiveSignal(button.MouseButton1Click:Connect(
-function()tab:Show()end))else Library.Layout.TabDrag(tab)end Util.Hover(button,
-function()if self.ActiveTab~=tab then Util.Tween(button,0.15,{
-BackgroundTransparency=0.92})end end,function()if self.ActiveTab~=tab then Util.
-Tween(button,0.15,{BackgroundTransparency=1})end end)table.insert(self.Tabs,tab)
-if not info.Custom then Library.Tabs[name]=tab end Library.Layout.Schedule()if
-footer then self.FooterCount+=1 self:_layoutSidebar()end if not self.ActiveTab
-and not footer and not info.Custom then self.ActiveTab=tab Library.ActiveTab=tab
-tab.Holder.Visible=true tab:_paint(true,true)end return tab end function Window:
-ApplySearch()end function Window:_layoutSidebar()local count=self.FooterCount
-local height=count>0 and(count*44+(count-1)*8)or 0 self.Footer.Size=UDim2.new(1,
-0,0,height)self.Footer.Position=UDim2.new(0,0,1,-(height+14))self.Divider.
-Visible=count>0 self.Divider.Position=UDim2.new(0.5,0,1,-(height+24))self.
-TabList.Size=UDim2.new(1,0,1,count>0 and-(height+34)or-8)end function Window:
-SetTitle(text)self.TitleLabel.Text=Library.Translate(text or'')end Window.
-ChangeTitle=Window.SetTitle function Window:SetFooter(text)self.FooterLabel.Text
-=Library.Translate(text or'')end function Window:ShowTabs()end function Window:
-Toggle(visible)Library:Toggle(visible)end function Window:AddDialog(_,info)info=
-info or{}local shade=New('TextButton',{Name='Dialog',Size=UDim2.fromScale(1,1),
-BackgroundColor3='Black',BackgroundTransparency=1,ZIndex=40,Parent=self.Main})
-Util.Corner(shade,16)local card=New('Frame',{AnchorPoint=Vector2.new(0.5,0.5),
-Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(340,0),AutomaticSize=
-Enum.AutomaticSize.Y,BackgroundColor3='Main',ZIndex=41,Parent=shade})Util.
-Corner(card,14)Util.Stroke(card,'Accent',1,0.4)Util.Pad(card,18,16)Util.List(
-card,10)local scale=New('UIScale',{Scale=0.9,Parent=card})New('TextLabel',{Size=
-UDim2.new(1,0,0,20),BackgroundTransparency=1,Text=Library.Translate(info.Title
-or''),FontFace='FontBold',TextSize=16,TextXAlignment=Enum.TextXAlignment.Left,
-LayoutOrder=1,ZIndex=42,Parent=card})New('TextLabel',{Size=UDim2.new(1,0,0,0),
-AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Text=Library.
-Translate(info.Description or''),TextColor3='Dim',TextSize=13,TextWrapped=true,
-TextXAlignment=Enum.TextXAlignment.Left,LayoutOrder=2,ZIndex=42,Parent=card})
-local row=New('Frame',{Size=UDim2.new(1,0,0,30),BackgroundTransparency=1,
-LayoutOrder=3,ZIndex=42,Parent=card})Util.List(row,8,Enum.FillDirection.
-Horizontal,Enum.HorizontalAlignment.Right,Enum.VerticalAlignment.Center)local
-dialog={}function dialog.Dismiss()if not shade.Parent then return end Util.
-Tween(scale,0.15,{Scale=0.92})after(Util.Tween(shade,0.15,{
-BackgroundTransparency=1}),function()Util.Destroy(shade)end)end dialog.Close=
-dialog.Dismiss local buttons={}for _,button in pairs(info.FooterButtons or{})do
-table.insert(buttons,button)end table.sort(buttons,function(a,b)return(a.Order
-or 0)<(b.Order or 0)end)if#buttons==0 then buttons[1]={Title='OK'}end for index,
-data in ipairs(buttons)do local destructive=data.Variant=='Destructive'local
-primary=data.Variant=='Primary'or destructive local button=New('TextButton',{
-Size=UDim2.fromOffset(0,30),AutomaticSize=Enum.AutomaticSize.X,BackgroundColor3=
-destructive and'Red'or(primary and'Accent'or'Raised'),Text=Library.Translate(
-data.Title or'OK'),FontFace='FontSemi',TextSize=13,TextColor3=primary and'White'
-or'Text',LayoutOrder=index,ZIndex=43,Parent=row})Util.Corner(button,8)Util.Pad(
-button,14,0)button.MouseButton1Click:Connect(function()if data.Callback then
-Util.Safe(data.Callback,dialog)else dialog.Dismiss()end end)end Util.Tween(shade
-,0.2,{BackgroundTransparency=0.45})Util.Tween(scale,0.25,{Scale=1},Enum.
-EasingStyle.Back)return dialog end function Window:_animate(open)local root,
-cover=self.Root,self.Cover local blur=Library.BlurEnabled and 12 or 0 if open
-then root.Visible=true cover.BackgroundTransparency=0 Util.Tween(cover,0.22,{
-BackgroundTransparency=1},Enum.EasingStyle.Sine)Util.Tween(Library.Dim,0.22,{
-BackgroundTransparency=Library.DimEnabled and 0.5 or 1},Enum.EasingStyle.Sine)
-Util.Tween(Library.Tint,0.22,{BackgroundTransparency=Library.DimEnabled and 0 or
-1},Enum.EasingStyle.Sine)Library.Blur.Size=blur else Library.Blur.Size=0 Util.
-Tween(Library.Dim,0.15,{BackgroundTransparency=1},Enum.EasingStyle.Sine)Util.
-Tween(Library.Tint,0.15,{BackgroundTransparency=1},Enum.EasingStyle.Sine)after(
-Util.Tween(cover,0.12,{BackgroundTransparency=0},Enum.EasingStyle.Sine),function
-()if not Library.Toggled then root.Visible=false end end)end end function Window
-:Flash()local veil=self.Veil veil.BackgroundTransparency=0.25 Util.Tween(veil,
-0.2,{BackgroundTransparency=1},Enum.EasingStyle.Sine)end function Library:IsOpen
-()return self.Toggled end function Library:Toggle(visible)local window=self.
-Window if not window then return end if visible==nil then visible=not self.
-Toggled end visible=visible==true if visible==self.Toggled then return end self.
-Toggled=visible self:ClosePopup()self:HideTooltip()window:_animate(visible)if
-self.Cat then self.Cat:SetActive(visible)end self:RefreshPill()end local 
-function glyphButton(parent,x,kind)local button=New('TextButton',{AnchorPoint=
-Vector2.new(1,0.5),Position=UDim2.new(1,x,0.5,0),Size=UDim2.fromOffset(28,28),
+icon)local column,collapsed=place(self,right)local box=Library._Groupbox(column,
+name,icon,collapsed)box.HostTab=self.Tab or self return box end function
+PageMethods:AddLeftGroupbox(name,icon)return groupbox(self,false,name,icon)end
+function PageMethods:AddRightGroupbox(name,icon)return groupbox(self,true,name,
+icon)end function PageMethods:AddGroupbox(info)info=info or{}return groupbox(
+self,info.Side==2 or info.Side=='Right',info.Name,info.IconName or info.Icon)end
+function PageMethods:AddWideGroupbox(name,icon)local top=self.Page.Top top.Frame
+.Visible=true local box=Library._Groupbox(top,name,icon,false)local tab=self.Tab
+or self box.HostTab=tab if tab.RefreshEmpty then tab:RefreshEmpty()end return
+box end local function tabbox(self,right,name)local box=Library._Tabbox((place(
+self,right)),name)box.HostTab=self.Tab or self return box end function
+PageMethods:AddLeftTabbox(name)return tabbox(self,false,name)end function
+PageMethods:AddRightTabbox(name)return tabbox(self,true,name)end function
+PageMethods:AddTabbox(info)info=info or{}return tabbox(self,info.Side==2 or info
+.Side=='Right',info.Name)end function PageMethods:Resize()end local SubTab=
+setmetatable({},{__index=PageMethods})SubTab.__index=SubTab function SubTab:Show
+()local tab=self.Tab for _,sub in ipairs(tab.SubTabs)do local active=sub==self
+sub.Page.Frame.Visible=active Util.TweenTheme(sub.Button,0.18,{TextColor3=active
+and'Text'or'Dim'})Util.Tween(sub.Underline,0.18,{Size=UDim2.new(active and 1 or
+0,0,0,2)})end tab.ActiveSub=self tab.Window:Flash()Library:ClosePopup()tab:
+RefreshEmpty()end local Tab=setmetatable({},{__index=PageMethods})Tab.__index=
+Tab function Tab:_paint(active,instant)local time=instant and 0 or 0.2 Util.
+Tween(self.Button,time,{BackgroundTransparency=active and 0.86 or 1})Util.Tween(
+self.Bar,time,{Size=UDim2.fromOffset(3,active and 22 or 0)})if self.Icon then
+Util.Tween(self.Icon,time,{ImageTransparency=active and 0 or 0.45})end if self.
+Letter then Util.TweenTheme(self.Letter,time,{TextColor3=active and'Text'or'Dim'
+})end end function Tab:Show()local window=self.Window if window.ActiveTab==self
+then return end Library:ClosePopup()local previous=window.ActiveTab if previous
+then previous.Holder.Visible=false previous:_paint(false)end window.ActiveTab=
+self Library.ActiveTab=self self:_paint(true)self.Holder.Visible=true window:
+Flash()self:RefreshEmpty()end function Tab:RefreshEmpty()if not self.EmptyLabel
+then return end local page=(self.ActiveSub or self).Page self.EmptyLabel.Visible
+=#page.Left.Groupboxes+#page.Right.Groupboxes+#page.Top.Groupboxes==0 end
+function Tab:SetImage(image)if not self.Avatar then self.Avatar=New('ImageLabel'
+,{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.
+fromOffset(30,30),BackgroundColor3='Raised',ScaleType=Enum.ScaleType.Crop,Parent
+=self.Button})Util.Corner(self.Avatar,15)Util.Stroke(self.Avatar,'Outline')end
+Assets.SetIcon(self.Avatar,image)if self.Icon then self.Icon.Visible=false end
+if self.Letter then self.Letter.Visible=false end end function Tab:AddSubTab(
+name,icon)name=Library.Translate(name or'')if not self.SubBar then self.SubBar=
+New('Frame',{Name='SubTabs',Size=UDim2.new(1,0,0,42),BackgroundTransparency=1,
+Parent=self.Holder})Util.List(self.SubBar,6,Enum.FillDirection.Horizontal,Enum.
+HorizontalAlignment.Left,Enum.VerticalAlignment.Center)New('UIPadding',{
+PaddingLeft=UDim.new(0,12),PaddingTop=UDim.new(0,6),Parent=self.SubBar})self.
+SubBar.Visible=false self.Page.Frame.Visible=false end if#self.SubTabs==1 then
+self.SubBar.Visible=true self.Pages.Position=UDim2.fromOffset(0,38)self.Pages.
+Size=UDim2.new(1,0,1,-38)end local button=New('TextButton',{Size=UDim2.
+fromOffset(0,26),AutomaticSize=Enum.AutomaticSize.X,BackgroundColor3=
+'AccentSoft',BackgroundTransparency=1,Text=name,FontFace='FontSemi',TextSize=13,
+TextColor3='Dim',LayoutOrder=#self.SubTabs+1,Parent=self.SubBar})Util.Pad(button
+,10,0)local underline=New('Frame',{AnchorPoint=Vector2.new(0.5,1),Position=UDim2
+.new(0.5,0,1,2),Size=UDim2.new(0,0,0,2),BackgroundColor3='Accent',Parent=button}
+)Util.Corner(underline,1)local sub=setmetatable({Type='SubTab',Name=name,Tab=
+self,Button=button,Underline=underline,Page=newPage(self.Pages,self.Key..'/'..
+name,self)},SubTab)table.insert(self.SubTabs,sub)Library:GiveSignal(button.
+MouseButton1Click:Connect(function()if self.ActiveSub~=sub then sub:Show()end
+end))if#self.SubTabs==1 then self.ActiveSub=sub sub.Page.Frame.Visible=true
+underline.Size=UDim2.new(1,0,0,2)Util.Register(button,{TextColor3='Text'})end
+return sub end function Tab:SetOrder(order)self.Order=order self.Button.
+LayoutOrder=order end function Tab:SetVisible(visible)self.Button.Visible=
+visible~=false end function Tab:SetTooltip(text)Library:AddTooltip(self.Button,
+text)end local Window={}Window.__index=Window function Window:AddTab(a,b,c)local
+info=type(a)=='table'and a or{Name=a,Icon=b}if type(c)=='table'then for key,
+value in pairs(c)do info[key]=value end end local name=Library.Translate(info.
+Name or'Tab')local footer=info.Footer==true or(info.Footer==nil and table.find(
+self.FooterTabs,info.Name)~=nil)self.TabCount+=1 local button=New('TextButton',{
+Name=name,Size=UDim2.fromOffset(44,44),BackgroundColor3='Accent',
+BackgroundTransparency=1,LayoutOrder=(footer and info.Name=='Profile')and 0 or
+self.TabCount,Parent=footer and self.Footer or self.TabList})Util.Corner(button,
+10)local bar=New('Frame',{Name='Bar',AnchorPoint=Vector2.new(0,0.5),Position=
+UDim2.new(0,0,0.5,0),Size=UDim2.fromOffset(3,0),BackgroundColor3='Accent',Parent
+=button})Util.Corner(bar,2)local tab=setmetatable({Type='Tab',Name=name,Key=info
+.Key or name,IsFooter=footer,Open=footer or info.Name=='Credits',Window=self,
+Button=button,Bar=bar,SubTabs={},Order=self.TabCount},Tab)if footer and(info.
+Name=='UI Settings'or info.Name=='Settings')then info.Icon=
+'settings-minimalistic'end if info.Icon and info.Icon~=''then local icon=21 tab.
+Icon=New('ImageLabel',{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.
+fromScale(0.5,0.5),Size=UDim2.fromOffset(icon,icon),BackgroundTransparency=1,
+ImageColor3='Text',ImageTransparency=0.45,Parent=button})Assets.SetIcon(tab.Icon
+,info.Icon)else tab.Letter=New('TextLabel',{Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,Text=string.upper(string.sub(name,1,1)),FontFace=
+'FontBold',TextSize=17,TextColor3='Dim',Parent=button})end Library:AddTooltip(
+button,function()return info.Description and(tab.Name..'\n'..info.Description)or
+tab.Name end)tab.Holder=New('Frame',{Name=name,Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,Visible=false,Parent=self.Body})tab.Pages=New('Frame',{
+Name='Pages',Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Parent=tab.
+Holder})tab.Page=newPage(tab.Pages,tab.Key,tab)tab.Page.Frame.Visible=true if
+footer then Library:GiveSignal(button.MouseButton1Click:Connect(function()tab:
+Show()end))else Library.Layout.TabDrag(tab)end Util.Hover(button,function()if
+self.ActiveTab~=tab then Util.Tween(button,0.15,{BackgroundTransparency=0.92})
+end end,function()if self.ActiveTab~=tab then Util.Tween(button,0.15,{
+BackgroundTransparency=1})end end)table.insert(self.Tabs,tab)if not info.Custom
+then Library.Tabs[name]=tab end Library.Layout.Schedule()if footer then self.
+FooterCount+=1 self:_layoutSidebar()end if not self.ActiveTab and not footer and
+not info.Custom then self.ActiveTab=tab Library.ActiveTab=tab tab.Holder.Visible
+=true tab:_paint(true,true)end return tab end function Window:ApplySearch()end
+function Window:_layoutSidebar()local count=self.FooterCount local height=count>
+0 and(count*44+(count-1)*8)or 0 self.Footer.Size=UDim2.new(1,0,0,height)self.
+Footer.Position=UDim2.new(0,0,1,-(height+14))self.Divider.Visible=count>0 self.
+Divider.Position=UDim2.new(0.5,0,1,-(height+24))self.TabList.Size=UDim2.new(1,0,
+1,count>0 and-(height+34)or-8)end function Window:SetTitle(text)self.TitleLabel.
+Text=Library.Translate(text or'')end Window.ChangeTitle=Window.SetTitle function
+Window:SetFooter(text)self.FooterLabel.Text=Library.Translate(text or'')end
+function Window:ShowTabs()end function Window:Toggle(visible)Library:Toggle(
+visible)end function Window:AddDialog(_,info)info=info or{}local shade=New(
+'TextButton',{Name='Dialog',Size=UDim2.fromScale(1,1),BackgroundColor3='Black',
+BackgroundTransparency=1,ZIndex=40,Parent=self.Main})Util.Corner(shade,16)local
+card=New('Frame',{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,
+0.5),Size=UDim2.fromOffset(340,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundColor3='Main',ZIndex=41,Parent=shade})Util.Corner(card,14)Util.Stroke(
+card,'Accent',1,0.4)Util.Pad(card,18,16)Util.List(card,10)local scale=New(
+'UIScale',{Scale=0.9,Parent=card})New('TextLabel',{Size=UDim2.new(1,0,0,20),
+BackgroundTransparency=1,Text=Library.Translate(info.Title or''),FontFace=
+'FontBold',TextSize=16,TextXAlignment=Enum.TextXAlignment.Left,LayoutOrder=1,
+ZIndex=42,Parent=card})New('TextLabel',{Size=UDim2.new(1,0,0,0),AutomaticSize=
+Enum.AutomaticSize.Y,BackgroundTransparency=1,Text=Library.Translate(info.
+Description or''),TextColor3='Dim',TextSize=13,TextWrapped=true,TextXAlignment=
+Enum.TextXAlignment.Left,LayoutOrder=2,ZIndex=42,Parent=card})local row=New(
+'Frame',{Size=UDim2.new(1,0,0,30),BackgroundTransparency=1,LayoutOrder=3,ZIndex=
+42,Parent=card})Util.List(row,8,Enum.FillDirection.Horizontal,Enum.
+HorizontalAlignment.Right,Enum.VerticalAlignment.Center)local dialog={}function
+dialog.Dismiss()if not shade.Parent then return end Util.Tween(scale,0.15,{Scale
+=0.92})after(Util.Tween(shade,0.15,{BackgroundTransparency=1}),function()Util.
+Destroy(shade)end)end dialog.Close=dialog.Dismiss local buttons={}for _,button
+in pairs(info.FooterButtons or{})do table.insert(buttons,button)end table.sort(
+buttons,function(a,b)return(a.Order or 0)<(b.Order or 0)end)if#buttons==0 then
+buttons[1]={Title='OK'}end for index,data in ipairs(buttons)do local destructive
+=data.Variant=='Destructive'local primary=data.Variant=='Primary'or destructive
+local button=New('TextButton',{Size=UDim2.fromOffset(0,30),AutomaticSize=Enum.
+AutomaticSize.X,BackgroundColor3=destructive and'Red'or(primary and'Accent'or
+'Raised'),Text=Library.Translate(data.Title or'OK'),FontFace='FontSemi',TextSize
+=13,TextColor3=primary and'White'or'Text',LayoutOrder=index,ZIndex=43,Parent=row
+})Util.Corner(button,8)Util.Pad(button,14,0)button.MouseButton1Click:Connect(
+function()if data.Callback then Util.Safe(data.Callback,dialog)else dialog.
+Dismiss()end end)end Util.Tween(shade,0.2,{BackgroundTransparency=0.45})Util.
+Tween(scale,0.25,{Scale=1},Enum.EasingStyle.Back)return dialog end function
+Window:_animate(open)local root,cover=self.Root,self.Cover local blur=Library.
+BlurEnabled and 12 or 0 if open then root.Visible=true cover.
+BackgroundTransparency=0 Util.Tween(cover,0.22,{BackgroundTransparency=1},Enum.
+EasingStyle.Sine)Util.Tween(Library.Dim,0.22,{BackgroundTransparency=Library.
+DimEnabled and 0.5 or 1},Enum.EasingStyle.Sine)Util.Tween(Library.Tint,0.22,{
+BackgroundTransparency=Library.DimEnabled and 0 or 1},Enum.EasingStyle.Sine)
+Library.Blur.Size=blur else Library.Blur.Size=0 Util.Tween(Library.Dim,0.15,{
+BackgroundTransparency=1},Enum.EasingStyle.Sine)Util.Tween(Library.Tint,0.15,{
+BackgroundTransparency=1},Enum.EasingStyle.Sine)after(Util.Tween(cover,0.12,{
+BackgroundTransparency=0},Enum.EasingStyle.Sine),function()if not Library.
+Toggled then root.Visible=false end end)end end function Window:Flash()local
+veil=self.Veil veil.BackgroundTransparency=0.25 Util.Tween(veil,0.2,{
+BackgroundTransparency=1},Enum.EasingStyle.Sine)end function Library:IsOpen()
+return self.Toggled end function Library:Toggle(visible)local window=self.Window
+if not window then return end if visible==nil then visible=not self.Toggled end
+visible=visible==true if visible==self.Toggled then return end self.Toggled=
+visible self:ClosePopup()self:HideTooltip()window:_animate(visible)if self.Cat
+then self.Cat:SetActive(visible)end self:RefreshPill()end local function 
+glyphButton(parent,x,kind)local button=New('TextButton',{AnchorPoint=Vector2.
+new(1,0.5),Position=UDim2.new(1,x,0.5,0),Size=UDim2.fromOffset(28,28),
 BackgroundTransparency=1,Parent=parent})local bars={}for _,rotation in ipairs(
 kind=='close'and{45,-45}or{0})do local bar=New('Frame',{AnchorPoint=Vector2.new(
 0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(14,2),Rotation=
