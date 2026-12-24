@@ -923,28 +923,39 @@ accent=Library.Theme.Accent:ToHex()watermarkStats.Text=string.format(
 accent,fps,accent,ping)end))end function Library:SetWatermark(text)if not
 watermark then buildWatermark()end watermarkName.Text=self.Translate(text)end
 function Library:SetWatermarkVisibility(visible)if not watermark then
-buildWatermark()end watermark.Visible=visible==true end local keyMenu,keyList
-local keyRows={}local function buildKeyMenu()keyMenu=New('TextButton',{Name=
-'Keybinds',AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,16,0.5,0),Size=
-UDim2.fromOffset(190,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=
-'Background',Visible=false,Parent=Library.Hud})scaled(keyMenu)Util.Corner(
-keyMenu,11)Util.Stroke(keyMenu,'Accent',1.2,0.35)Util.List(keyMenu,0)local head=
-New('Frame',{Size=UDim2.new(1,0,0,32),BackgroundTransparency=1,LayoutOrder=0,
-Parent=keyMenu})local icon=New('ImageLabel',{AnchorPoint=Vector2.new(0,0.5),
-Position=UDim2.new(0,11,0.5,0),Size=UDim2.fromOffset(14,14),
+buildWatermark()end watermark.Visible=visible==true end local keyMenu,keyList,
+keyCount local keyRows={}local KEY_ROW,KEY_ROWS=24,12 local function fitKeyList(
+)local camera=Services.Workspace.CurrentCamera local room=(camera and camera.
+ViewportSize.Y or 720)*0.5/math.max(Library.DPIScale or 1,0.1)local fit=math.
+clamp(math.floor(room/KEY_ROW),4,KEY_ROWS)local height=#keyRows>fit and(fit+0.5)
+*KEY_ROW or#keyRows*KEY_ROW keyList.Size=UDim2.new(1,0,0,height)keyList.
+CanvasSize=UDim2.fromOffset(0,#keyRows*KEY_ROW)keyList.ScrollingEnabled=#keyRows
+>fit keyCount.Text=tostring(#keyRows)end local function buildKeyMenu()keyMenu=
+New('TextButton',{Name='Keybinds',AnchorPoint=Vector2.new(0,0.5),Position=UDim2.
+new(0,16,0.5,0),Size=UDim2.fromOffset(190,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundColor3='Background',Visible=false,Parent=Library.Hud})scaled(keyMenu)
+Util.Corner(keyMenu,11)Util.Stroke(keyMenu,'Accent',1.2,0.35)Util.List(keyMenu,0
+)local head=New('Frame',{Size=UDim2.new(1,0,0,32),BackgroundTransparency=1,
+LayoutOrder=0,Parent=keyMenu})local icon=New('ImageLabel',{AnchorPoint=Vector2.
+new(0,0.5),Position=UDim2.new(0,11,0.5,0),Size=UDim2.fromOffset(14,14),
 BackgroundTransparency=1,ImageColor3='Accent',Parent=head})Assets.SetIcon(icon,
 'keyboard')New('TextLabel',{Position=UDim2.fromOffset(32,0),Size=UDim2.new(1,-40
 ,1,0),BackgroundTransparency=1,Text='Keybinds',FontFace='FontBold',TextSize=13,
-TextXAlignment=Enum.TextXAlignment.Left,Parent=head})keyList=New('Frame',{Size=
-UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,
-LayoutOrder=1,Parent=keyMenu})Util.List(keyList,0)New('UIPadding',{PaddingBottom
-=UDim.new(0,6),Parent=keyList})Util.Draggable(keyMenu)end local keyMenuDirty=
-false function Library:RefreshKeybindMenu()if not keyMenu or keyMenuDirty then
-return end keyMenuDirty=true task.defer(function()keyMenuDirty=false if not
-keyMenu.Visible then return end for _,row in ipairs(keyRows)do Util.Destroy(row)
-end table.clear(keyRows)local shown={}for index,picker in ipairs(self.KeyPickers
-)do if not picker.NoUI and picker.Value~='None'and picker.Text~=''then local
-active=picker:GetState()local row=New('TextButton',{Size=UDim2.new(1,0,0,24),
+TextXAlignment=Enum.TextXAlignment.Left,Parent=head})keyCount=New('TextLabel',{
+AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-12,0,0),Size=UDim2.new(0,40,1
+,0),BackgroundTransparency=1,Text='',TextSize=12,TextColor3='Dim',TextXAlignment
+=Enum.TextXAlignment.Right,Parent=head})keyList=New('ScrollingFrame',{Size=UDim2
+.new(1,0,0,0),BackgroundTransparency=1,BorderSizePixel=0,Active=true,CanvasSize=
+UDim2.new(),ScrollingDirection=Enum.ScrollingDirection.Y,ScrollBarThickness=3,
+ScrollBarImageColor3='Accent',LayoutOrder=1,Parent=keyMenu})Util.List(keyList,0)
+New('Frame',{Size=UDim2.new(1,0,0,6),BackgroundTransparency=1,LayoutOrder=2,
+Parent=keyMenu})Util.Draggable(keyMenu,head)end local keyMenuDirty=false
+function Library:RefreshKeybindMenu()if not keyMenu or keyMenuDirty then return
+end keyMenuDirty=true task.defer(function()keyMenuDirty=false if not keyMenu.
+Visible then return end for _,row in ipairs(keyRows)do Util.Destroy(row)end
+table.clear(keyRows)local shown={}for index,picker in ipairs(self.KeyPickers)do
+if not picker.NoUI and picker.Value~='None'and picker.Text~=''then local active=
+picker:GetState()local row=New('TextButton',{Size=UDim2.new(1,0,0,24),
 BackgroundTransparency=1,LayoutOrder=index,Parent=keyList})New('TextLabel',{
 Position=UDim2.fromOffset(12,0),Size=UDim2.new(1,-70,1,0),BackgroundTransparency
 =1,Text=picker.Text,TextSize=12,TextColor3=active and'Text'or'Dim',
@@ -959,15 +970,19 @@ toggle.Container local box=container and(container.Tabbox or container.Groupbox
 or container)local tab=box and box.HostTab if toggle.Value==true and not shown[
 toggle]and toggle.Text~=''and container and container.Type~='DependencyBox'and
 tab and not tab.IsFooter then table.insert(on,toggle)end end table.sort(on,
-function(a,b)return a.Text<b.Text end)for index,toggle in ipairs(on)do local row
-=New('Frame',{Size=UDim2.new(1,0,0,24),BackgroundTransparency=1,LayoutOrder=
-10000+index,Parent=keyList})New('TextLabel',{Position=UDim2.fromOffset(12,0),
-Size=UDim2.new(1,-70,1,0),BackgroundTransparency=1,Text=toggle.Text,TextSize=12,
-TextColor3='Text',TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.
-TextTruncate.AtEnd,Parent=row})New('TextLabel',{AnchorPoint=Vector2.new(1,0),
-Position=UDim2.new(1,-12,0,0),Size=UDim2.new(0,56,1,0),BackgroundTransparency=1,
-Text='On',TextSize=12,TextColor3='Accent',TextXAlignment=Enum.TextXAlignment.
-Right,Parent=row})table.insert(keyRows,row)end end)end function Library:
+function(a,b)return a.Text<b.Text end)local times={}for _,toggle in ipairs(on)do
+times[toggle.Text]=(times[toggle.Text]or 0)+1 end for index,toggle in ipairs(on)
+do local box=toggle.Container.Tabbox or toggle.Container.Groupbox or toggle.
+Container local from=times[toggle.Text]>1 and(toggle.Container.Name or box.Name)
+local row=New('Frame',{Size=UDim2.new(1,0,0,24),BackgroundTransparency=1,
+LayoutOrder=10000+index,Parent=keyList})New('TextLabel',{Position=UDim2.
+fromOffset(12,0),Size=UDim2.new(1,-70,1,0),BackgroundTransparency=1,Text=from
+and(toggle.Text..' ('..from..')')or toggle.Text,TextSize=12,TextColor3='Text',
+TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,
+Parent=row})New('TextLabel',{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-
+12,0,0),Size=UDim2.new(0,56,1,0),BackgroundTransparency=1,Text='On',TextSize=12,
+TextColor3='Accent',TextXAlignment=Enum.TextXAlignment.Right,Parent=row})table.
+insert(keyRows,row)end fitKeyList()end)end function Library:
 SetKeybindMenuVisible(visible)if not keyMenu then buildKeyMenu()end keyMenu.
 Visible=visible==true self:RefreshKeybindMenu()end Library.
 SetKeybindViewerVisible=Library.SetKeybindMenuVisible Library.KeybindFrame=
